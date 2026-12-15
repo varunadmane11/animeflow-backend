@@ -1,43 +1,48 @@
-const http = require("http");
+const express = require("express");
+const cors = require("cors");
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+// Connect all routes
+const generateRoute = require("./routes/generate");
+const imageRoute = require("./routes/image");
+const storyRoute = require("./routes/story");
+const characterRoute = require("./routes/character");
+const videoRoute = require("./routes/video");
+const voiceRoute = require("./routes/voice");
+const exportRoute = require("./routes/export");
+
+// Activate routes
+app.use("/api/generate", generateRoute);
+app.use("/api/image", imageRoute);
+app.use("/api/story", storyRoute);
+app.use("/api/character", characterRoute);
+app.use("/api/video", videoRoute);
+app.use("/api/voice", voiceRoute);
+app.use("/api/export", exportRoute);
+
+// Home page
+app.get("/", (req, res) => {
+  res.json({
+    name: "ANIMEFLOW AI",
+    status: "Backend Connected",
+    message: "Welcome to AnimeFlow AI!"
+  });
+});
+
+// Server health check
+app.get("/api/health", (req, res) => {
+  res.json({
+    success: true,
+    message: "All routes are connected!"
+  });
+});
 
 const PORT = process.env.PORT || 3000;
 
-const server = http.createServer((req, res) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-
-  res.setHeader("Content-Type", "application/json");
-
-  if (req.method === "OPTIONS") {
-    res.writeHead(204);
-    return res.end();
-  }
-
-  if (req.url === "/" && req.method === "GET") {
-    res.end(JSON.stringify({
-      message: "AnimeFlow AI Backend is running!",
-      status: "success"
-    }));
-    return;
-  }
-
-  if (
-    req.method === "POST" &&
-    (req.url === "/generate-image" ||
-     req.url === "/generate-video")
-  ) {
-    res.writeHead(501);
-    res.end(JSON.stringify({
-      message: "AI generation service is not connected yet."
-    }));
-    return;
-  }
-
-  res.writeHead(404);
-  res.end(JSON.stringify({ error: "Route not found" }));
-});
-
-server.listen(PORT, () => {
-  console.log(`AnimeFlow backend running on port ${PORT}`);
+app.listen(PORT, () => {
+  console.log(`ANIMEFLOW AI running on port ${PORT}`);
 });
