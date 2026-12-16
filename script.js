@@ -3,6 +3,7 @@ const BACKEND_URL = "https://animeflow-backend.onrender.com";
 const promptInput = document.getElementById("prompt");
 const durationInput = document.getElementById("duration");
 const aspectRatioInput = document.getElementById("aspectRatio");
+const styleInput = document.getElementById("style");
 const generateBtn = document.getElementById("generateBtn");
 const statusBox = document.getElementById("status");
 const videoPreview = document.getElementById("videoPreview");
@@ -28,9 +29,10 @@ generateBtn.addEventListener("click", async () => {
     const prompt = promptInput.value.trim();
     const duration = Number(durationInput.value);
     const aspectRatio = aspectRatioInput.value;
+    const style = styleInput ? styleInput.value : "Anime";
 
     if (!prompt) {
-        statusBox.textContent = "Please describe your anime story first!";
+        statusBox.textContent = "Please describe your story first!";
         return;
     }
 
@@ -51,28 +53,12 @@ generateBtn.addEventListener("click", async () => {
             body: JSON.stringify({
                 prompt,
                 duration,
-                aspectRatio
+                aspectRatio,
+                style
             })
         });
 
         const data = await response.json();
 
         if (response.status === 501 && data.videoSettings) {
-            statusBox.textContent =
-                "✅ Settings received! " +
-                duration + " seconds | " + aspectRatio +
-                ". AI video generation is not connected yet.";
-        } else if (!response.ok) {
-            throw new Error(data.message || "Request failed");
-        } else {
-            statusBox.textContent = "Request completed.";
-        }
-
-    } catch (error) {
-        statusBox.textContent = "❌ " + error.message;
-    } finally {
-        generateBtn.disabled = false;
-    }
-});
-
-checkBackend();
+            statusBox.textContent
