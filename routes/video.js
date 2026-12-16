@@ -1,38 +1,50 @@
 const express = require("express");
 const router = express.Router();
 
-// Anime video generation request
 router.post("/", async (req, res) => {
   try {
     const {
       prompt,
-      aspectRatio,
-      duration,
-      characterId
+      aspectRatio = "9:16",
+      duration = 10,
+      characterId = null
     } = req.body;
 
-    if (!prompt) {
+    if (!prompt || !prompt.trim()) {
       return res.status(400).json({
         success: false,
         message: "Please provide a video prompt."
       });
     }
 
-    if (duration && (duration < 1 || duration > 40)) {
+    const videoDuration = Number(duration);
+
+    if (
+      !Number.isInteger(videoDuration) ||
+      videoDuration < 3 ||
+      videoDuration > 60
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Video duration must be between 1 and 40 seconds."
+        message: "Video duration must be between 3 and 60 seconds."
       });
     }
 
-    res.status(501).json({
+    if (!["9:16", "16:9", "1:1"].includes(aspectRatio)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid aspect ratio."
+      });
+    }
+
+    return res.status(501).json({
       success: false,
-      message: "Video generation service is not connected yet.",
+      message: "Settings accepted. AI video generation is not connected yet.",
       videoSettings: {
-        prompt,
-        aspectRatio: aspectRatio || "9:16",
-        duration: duration || 30,
-        characterId: characterId || null
+        prompt: prompt.trim(),
+        aspectRatio,
+        duration: videoDuration,
+        characterId
       }
     });
 
