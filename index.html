@@ -6,6 +6,7 @@
     <title>AnimeFlow AI - Anime Video Generator</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
 <header>
@@ -15,15 +16,18 @@
 
 <main>
     <section class="generator">
+
         <h2>Create Your Anime Video</h2>
 
         <label for="prompt">Describe your anime story</label>
+
         <textarea
             id="prompt"
             placeholder="Describe your anime scene or complete story..."
         ></textarea>
 
         <label for="duration">Video Duration</label>
+
         <select id="duration">
             <option value="3">3 seconds</option>
             <option value="5">5 seconds</option>
@@ -36,6 +40,7 @@
         </select>
 
         <label for="aspectRatio">Aspect Ratio</label>
+
         <select id="aspectRatio">
             <option value="9:16" selected>9:16 - Shorts / Reels</option>
             <option value="16:9">16:9 - YouTube</option>
@@ -43,9 +48,30 @@
         </select>
 
         <label for="style">Animation Style</label>
+
         <select id="style">
             <option value="Anime" selected>Anime</option>
             <option value="2D Cartoon">2D Cartoon</option>
             <option value="3D Animation">3D Animation</option>
             <option value="Storybook">Storybook</option>
-            <option value
+            <option value="Pixel Art">Pixel Art</option>
+            <option value="Vector Art">Vector Art</option>
+        </select>
+
+        <button id="generateBtn" type="button">
+            Generate Video
+        </button>
+
+        <div id="status">
+            Your video preview will appear here.
+        </div>
+
+        <video id="videoPreview" controls hidden></video>
+
+    </section>
+</main>
+
+<script src="script.js"></script>
+
+</body>
+</html>
