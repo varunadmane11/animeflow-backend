@@ -4,10 +4,12 @@ const promptInput = document.getElementById("prompt");
 const durationInput = document.getElementById("duration");
 const aspectRatioInput = document.getElementById("aspectRatio");
 const styleInput = document.getElementById("style");
+
 const generateBtn = document.getElementById("generateBtn");
 const statusBox = document.getElementById("status");
 const videoPreview = document.getElementById("videoPreview");
 
+// Check backend connection
 async function checkBackend() {
     statusBox.textContent = "Connecting to AnimeFlow AI...";
 
@@ -15,24 +17,27 @@ async function checkBackend() {
         const response = await fetch(BACKEND_URL);
         const data = await response.json();
 
-        if (response.ok) {
-            statusBox.textContent = "✅ " + data.message;
-        } else {
-            throw new Error("Backend connection failed");
+        if (!response.ok) {
+            throw new Error("Backend connection failed.");
         }
+
+        statusBox.textContent = "✅ " + data.message;
+
     } catch (error) {
         statusBox.textContent = "❌ Backend connection failed.";
     }
 }
 
+// Generate video request
 generateBtn.addEventListener("click", async () => {
+
     const prompt = promptInput.value.trim();
     const duration = Number(durationInput.value);
     const aspectRatio = aspectRatioInput.value;
-    const style = styleInput ? styleInput.value : "Anime";
+    const style = styleInput.value;
 
     if (!prompt) {
-        statusBox.textContent = "Please describe your story first!";
+        statusBox.textContent = "Please describe your anime story first!";
         return;
     }
 
@@ -44,21 +49,7 @@ generateBtn.addEventListener("click", async () => {
     generateBtn.disabled = true;
     statusBox.textContent = "Sending your video settings...";
 
+    videoPreview.hidden = true;
+
     try {
-        const response = await fetch(`${BACKEND_URL}/api/video`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                prompt,
-                duration,
-                aspectRatio,
-                style
-            })
-        });
-
-        const data = await response.json();
-
-        if (response.status === 501 && data.videoSettings) {
-            statusBox.textContent
+        const response = await fetch(`${BACK
