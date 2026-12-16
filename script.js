@@ -1,11 +1,12 @@
 const BACKEND_URL = "https://animeflow-backend.onrender.com";
 
 const promptInput = document.getElementById("prompt");
+const durationInput = document.getElementById("duration");
+const aspectRatioInput = document.getElementById("aspectRatio");
 const generateBtn = document.getElementById("generateBtn");
 const statusBox = document.getElementById("status");
 const videoPreview = document.getElementById("videoPreview");
 
-// Check backend connection
 async function checkBackend() {
     statusBox.textContent = "Connecting to AnimeFlow AI...";
 
@@ -19,41 +20,59 @@ async function checkBackend() {
             throw new Error("Backend connection failed");
         }
     } catch (error) {
-        statusBox.textContent =
-            "❌ Backend connection failed. Please try again.";
+        statusBox.textContent = "❌ Backend connection failed.";
     }
 }
 
-// Generate button
 generateBtn.addEventListener("click", async () => {
     const prompt = promptInput.value.trim();
+    const duration = Number(durationInput.value);
+    const aspectRatio = aspectRatioInput.value;
 
     if (!prompt) {
-        statusBox.textContent = "Please describe your anime scene first!";
+        statusBox.textContent = "Please describe your anime story first!";
         return;
     }
 
-    statusBox.textContent =
-        "Your prompt is ready! Checking video generation service...";
+    if (duration < 3 || duration > 60) {
+        statusBox.textContent = "Duration must be between 3 and 60 seconds.";
+        return;
+    }
 
-    videoPreview.hidden = true;
+    generateBtn.disabled = true;
+    statusBox.textContent = "Sending your video settings...";
 
     try {
-        const response = await fetch(BACKEND_URL);
+        const response = await fetch(`${BACKEND_URL}/api/video`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                prompt,
+                duration,
+                aspectRatio
+            })
+        });
+
         const data = await response.json();
 
-        if (response.ok) {
+        if (response.status === 501 && data.videoSettings) {
             statusBox.textContent =
-                "✅ Backend connected! Your prompt is ready. " +
-                "The video-generation API still needs to be integrated.";
+                "✅ Settings received! " +
+                duration + " seconds | " + aspectRatio +
+                ". AI video generation is not connected yet.";
+        } else if (!response.ok) {
+            throw new Error(data.message || "Request failed");
         } else {
-            throw new Error("Service unavailable");
+            statusBox.textContent = "Request completed.";
         }
+
     } catch (error) {
-        statusBox.textContent =
-            "❌ Could not connect to AnimeFlow AI.";
+        statusBox.textContent = "❌ " + error.message;
+    } finally {
+        generateBtn.disabled = false;
     }
 });
 
-// Check connection when website opens
 checkBackend();
